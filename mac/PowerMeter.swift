@@ -314,7 +314,9 @@ struct SumRow: View {
 struct MainView: View {
     @EnvironmentObject var meter: Meter
     @State private var month = Date()
-    @State private var priceText = "", currencyText = "", message = ""
+    @State private var priceText = ""
+    @State private var currencyText = ""
+    @State private var message = ""
     @State private var auto = SMAppService.mainApp.status == .enabled
     @State private var hovered: Int?
 

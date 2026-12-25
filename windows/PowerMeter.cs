@@ -41,6 +41,9 @@ namespace PowerMeter
         public static double Efficiency { get { return Laptop ? 0.88 : 0.85; } }  // power supply or charger
         static bool IsLaptop()
         {
+#if TEST
+            if (Environment.GetEnvironmentVariable("PM_LAPTOP") == "1") return true;
+#endif
             try { int r = Native.PowerDeterminePlatformRoleEx(2); return r == 2 || r == 8; } // mobile, slate
             catch { return false; }
         }
@@ -169,6 +172,10 @@ namespace PowerMeter
 
         static double ReadBattery()
         {
+#if TEST
+            string fake = Environment.GetEnvironmentVariable("PM_BATTERY");
+            if (!string.IsNullOrEmpty(fake)) return double.Parse(fake, CultureInfo.InvariantCulture);
+#endif
             double w = 0;
             foreach (ManagementBaseObject o in Wmi(@"root\wmi", "SELECT Discharging, DischargeRate FROM BatteryStatus"))
                 if (o["Discharging"] is bool && (bool)o["Discharging"]) w += Convert.ToDouble(o["DischargeRate"]) / 1000;

@@ -22,6 +22,20 @@ The apps are not signed with a paid certificate, so the system warns you the fir
 
 Turn on *Start with Windows* or *Start at login*. Time when the app is not running is not counted.
 
+## Supported computers
+
+Desktops and laptops, with or without power sensors. The app detects the machine, its graphics card and its screens by itself.
+
+| Computer | Reading | Tested |
+|---|---|---|
+| Windows desktop | Sensors, plus estimates for the rest | Yes, on a real Intel and NVIDIA desktop |
+| Windows laptop on battery | The battery's own reading | Simulated only |
+| Windows laptop on the charger | Sensors, plus estimates for the rest | Simulated only |
+| Windows computer without sensors, including many AMD systems | Estimated from processor load | Simulated only |
+| MacBook, iMac, Mac mini, Mac Studio | The Mac's power sensor, or an estimate | Not yet on a real Mac |
+
+Linux, phones and tablets are not supported. If a number looks wrong on your computer, please open an [issue](../../issues) with its model.
+
 ## How accurate is it?
 
 | Part | How it is read |
@@ -61,6 +75,7 @@ A new price applies from today on, and earlier days keep the price they had.
 - **التحميل:** من صفحة [Releases](../../releases/latest). للويندوز `PowerMeter.exe`. نسخة الماك كودها موجود، وملف التحميل لسا مش جاهز.
 - **نسخة الماك تجريبية:** لسا ما انبنت ولا تجربت على ماك.
 - **تحذير أول تشغيل:** طبيعي، لأن البرنامج مش موقّع بشهادة مدفوعة. بالويندوز اضغط *More info* وبعدها *Run anyway*. بالماك افتح *Privacy & Security* من الإعدادات واضغط *Open Anyway*.
+- **الأجهزة المدعومة:** الديسكتوب واللابتوب، ويندوز وماك، سواء فيها حساسات أو لا. البرنامج بيتعرف على الجهاز لحاله. اللابتوب والأجهزة بدون حساسات تجربت بالمحاكاة بس، فإذا الرقم مش منطقي عندك افتح [issue](../../issues) واكتب موديل الجهاز.
 - **الدقة:** اللي إله حساس بينقاس، والباقي تقدير والبرنامج بيكتب جنبه إنه تقدير. للرقم المضبوط استعمل عداد على الفيش.
 - **بياناتك:** بتضل على جهازك، والبرنامج ما بيتصل بالإنترنت.
 
