@@ -13,7 +13,7 @@ Get the latest files from [Releases](../../releases/latest).
 | System | File | Status |
 |---|---|---|
 | Windows 10 and 11 | `PowerMeter.exe` | Tested on one Windows 11 desktop |
-| macOS 13 or later, Apple silicon and Intel | No download yet: [build it from source](#build) | Experimental: not yet built or tested on a Mac |
+| macOS 13 or later, Apple silicon and Intel | `PowerMeter-mac.zip` | Experimental: runs on a virtual Mac, not yet tested on a real one |
 
 The apps are not signed with a paid certificate, so the system warns you the first time.
 
@@ -32,7 +32,7 @@ Desktops and laptops, with or without power sensors. The app detects the machine
 | Windows laptop on battery | The battery's own reading | Simulated only |
 | Windows laptop on the charger | Sensors, plus estimates for the rest | Simulated only |
 | Windows computer without sensors, including many AMD systems | Estimated from processor load | Simulated only |
-| MacBook, iMac, Mac mini, Mac Studio | The Mac's power sensor, or an estimate | Not yet on a real Mac |
+| MacBook, iMac, Mac mini, Mac Studio | The Mac's power sensor, or an estimate | Only the estimate, on a virtual Mac |
 
 Linux, phones and tablets are not supported. If a number looks wrong on your computer, please open an [issue](../../issues) with its model.
 
@@ -72,8 +72,8 @@ A new price applies from today on, and earlier days keep the price they had.
 
 برنامج بيحسب كم واط بيسحب جهازك وشاشتك، وكم التكلفة كل يوم وأسبوع وشهر. بتدخل بس سعر الكيلو والعملة.
 
-- **التحميل:** من صفحة [Releases](../../releases/latest). للويندوز `PowerMeter.exe`. نسخة الماك كودها موجود، وملف التحميل لسا مش جاهز.
-- **نسخة الماك تجريبية:** لسا ما انبنت ولا تجربت على ماك.
+- **التحميل:** من صفحة [Releases](../../releases/latest). للويندوز `PowerMeter.exe`، وللماك `PowerMeter-mac.zip`.
+- **نسخة الماك تجريبية:** اشتغلت على ماك افتراضي، ولسا ما تجربت على ماك حقيقي.
 - **تحذير أول تشغيل:** طبيعي، لأن البرنامج مش موقّع بشهادة مدفوعة. بالويندوز اضغط *More info* وبعدها *Run anyway*. بالماك افتح *Privacy & Security* من الإعدادات واضغط *Open Anyway*.
 - **الأجهزة المدعومة:** الديسكتوب واللابتوب، ويندوز وماك، سواء فيها حساسات أو لا. البرنامج بيتعرف على الجهاز لحاله. اللابتوب والأجهزة بدون حساسات تجربت بالمحاكاة بس، فإذا الرقم مش منطقي عندك افتح [issue](../../issues) واكتب موديل الجهاز.
 - **الدقة:** اللي إله حساس بينقاس، والباقي تقدير والبرنامج بيكتب جنبه إنه تقدير. للرقم المضبوط استعمل عداد على الفيش.

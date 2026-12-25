@@ -2,7 +2,7 @@
 # Builds PowerMeter.app for Apple silicon and Intel. Needs the Xcode command line tools.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 OUT=build; APP="$OUT/PowerMeter.app"
 rm -rf "$OUT"; mkdir -p "$APP/Contents/MacOS"
 for arch in arm64 x86_64; do
