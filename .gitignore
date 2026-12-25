@@ -1,0 +1,4 @@
+*.exe
+mac/build/
+history*.csv*
+settings.ini*
