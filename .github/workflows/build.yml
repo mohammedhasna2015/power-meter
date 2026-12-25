@@ -1,0 +1,39 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\build.ps1
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: windows/PowerMeter.exe, if-no-files-found: error }
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash mac/build.sh
+      - name: Run it and check that it records
+        run: |
+          export POWERMETER_DIR="$RUNNER_TEMP/pm"; mkdir -p "$POWERMETER_DIR"
+          printf 'date,seconds_on,pc_wh,monitor_wh,price_per_kwh,total_kwh,cost\n2026-01-05,3600,50,31,0.5,0,0\n' > "$POWERMETER_DIR/history.csv"
+          printf 'price=0.5\ncurrency=USD\nlang=en\n' > "$POWERMETER_DIR/settings.ini"
+          mac/build/PowerMeter.app/Contents/MacOS/PowerMeter & pid=$!
+          sleep 40
+          screencapture -x "$RUNNER_TEMP/screen.png" || true
+          kill -0 $pid
+          kill $pid
+          cat "$POWERMETER_DIR/history.csv"
+          grep -q '^2026-01-05,3600,50.000,31.000,0.5,0.0810,0.0405' "$POWERMETER_DIR/history.csv"
+          test "$(wc -l < "$POWERMETER_DIR/history.csv")" -ge 3
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: mac/build/PowerMeter-mac.zip, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-screenshot, path: '${{ runner.temp }}/screen.png', if-no-files-found: ignore }
