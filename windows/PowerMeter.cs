@@ -31,6 +31,7 @@ namespace PowerMeter
         [DllImport("nvml.dll")] public static extern int nvmlDeviceGetPowerUsage(IntPtr device, out uint milliwatts);
         [DllImport("kernel32.dll")] public static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
         [DllImport("powrprof.dll")] public static extern int PowerDeterminePlatformRoleEx(int version);
+        [DllImport("kernel32.dll")] public static extern bool QueryUnbiasedInterruptTime(out ulong time);
     }
 
     // Parts without a sensor get a typical value for the kind of machine.
@@ -52,6 +53,7 @@ namespace PowerMeter
     class Reading
     {
         public double Dt;                 // seconds since the previous reading
+        public double Slow;               // part of Dt spent waiting for the sensors
         public double Cpu, Ram, Gpu;      // watts
         public bool CpuEst, GpuEst;       // true when the value is estimated, not measured
         public double Battery;            // whole-laptop draw while on battery, else 0
@@ -451,19 +453,28 @@ namespace PowerMeter
             RenderMonth();
         }
 
+        // Seconds since boot, without time asleep.
+        static double Awake() { ulong t; Native.QueryUnbiasedInterruptTime(out t); return t / 1e7; }
+
         void SampleLoop()
         {
+            double last = Awake();
             Sensors sensors = new Sensors();
-            sensors.Read(new Reading());
-            Stopwatch sw = Stopwatch.StartNew();
             while (!stopping)
             {
-                Thread.Sleep(TimeSpan.FromSeconds(SampleSeconds));
                 Reading r = new Reading();
+                double start = Awake();
+#if TEST
+                string slow = Environment.GetEnvironmentVariable("PM_SLOWSTART");
+                if (!string.IsNullOrEmpty(slow) && ticks == 0) Thread.Sleep(int.Parse(slow));
+#endif
                 sensors.Read(r);
-                r.Dt = sw.Elapsed.TotalSeconds;
-                sw.Restart();
+                double now = Awake();
+                r.Dt = now - last;
+                r.Slow = now - start;
+                last = now;
                 app.Dispatcher.BeginInvoke(new Action<Reading>(OnReading), r);
+                Thread.Sleep(TimeSpan.FromSeconds(SampleSeconds));
             }
         }
 
@@ -477,7 +488,7 @@ namespace PowerMeter
             double mon = displayOn ? inner / Machine.Efficiency + r.OuterScreens : (r.OuterScreens > 0 ? StandbyW : 0);
 
             Day d = store.Get(DateTime.Today);
-            if (r.Dt < GapSeconds) // a long gap means the PC was asleep: not running, not counted
+            if (r.Dt - r.Slow < GapSeconds) // a long unexplained gap means standby: not counted. Slow sensors, common right after boot, are.
             {
                 d.Seconds += r.Dt;
                 d.PcWh += pc * r.Dt / 3600;
