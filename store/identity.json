@@ -1,0 +1,7 @@
+{
+  "IdentityName": "PowerMeter.Test",
+  "Publisher": "CN=PowerMeter Test",
+  "PublisherDisplayName": "PowerMeter Test",
+  "DisplayName": "Power Meter",
+  "Version": "1.2.0.0"
+}

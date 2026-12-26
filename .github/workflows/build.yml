@@ -14,6 +14,11 @@ jobs:
       - run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\build.ps1
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: windows/PowerMeter.exe, if-no-files-found: error }
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File store\pack.ps1
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File store\test.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: store, path: "store/PowerMeter.msix\nstore/listing/logo-300.png", if-no-files-found: ignore }
   mac:
     runs-on: macos-latest
     steps:

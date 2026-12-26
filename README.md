@@ -52,7 +52,7 @@ The app marks estimated parts. For an exact figure, use a plug-in power meter.
 
 ## Your data
 
-Everything stays on your computer. The app makes no network connections. The history is a CSV file that opens in Excel:
+Everything stays on your computer. The app makes no network connections. See the [privacy policy](PRIVACY.md). The history is a CSV file that opens in Excel:
 
 - Windows: `Documents\PowerMeter\history.csv`
 - macOS: `~/Library/Application Support/PowerMeter/history.csv`

@@ -5,9 +5,11 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Management;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -17,6 +19,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using WF = System.Windows.Forms;
+using WinApp = global::Windows.ApplicationModel;
 using Path = System.IO.Path;
 
 namespace PowerMeter
@@ -213,6 +216,59 @@ namespace PowerMeter
         }
     }
 
+    // ---------- Microsoft Store package ----------
+    // The Store version may not edit the registry or copy itself, so Windows manages its automatic start.
+    static class StorePackage
+    {
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        static extern int GetCurrentPackageFullName(ref int length, StringBuilder name);
+        public static readonly bool Active = IsActive();
+        static bool IsActive()
+        {
+            try { int n = 0; return GetCurrentPackageFullName(ref n, null) != 15700; } // APPMODEL_ERROR_NO_PACKAGE
+            catch (EntryPointNotFoundException) { return false; }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static bool LaunchedAtLogin()
+        {
+            try
+            {
+                WinApp.Activation.IActivatedEventArgs a = WinApp.AppInstance.GetActivatedEventArgs();
+                return a != null && a.Kind == WinApp.Activation.ActivationKind.StartupTask;
+            }
+            catch { return false; }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static bool AutoStart()
+        {
+            try { return On(Task.Run(() => Wait(WinApp.StartupTask.GetAsync("PowerMeterStartup")).State).Result); }
+            catch { return false; }
+        }
+
+        // Returns the resulting state: Windows refuses to turn it on if the user turned it off in Settings.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static bool SetAutoStart(bool on)
+        {
+            return On(Task.Run(() =>
+            {
+                WinApp.StartupTask t = Wait(WinApp.StartupTask.GetAsync("PowerMeterStartup"));
+                if (on) return Wait(t.RequestEnableAsync());
+                t.Disable();
+                return t.State;
+            }).Result);
+        }
+
+        static T Wait<T>(global::Windows.Foundation.IAsyncOperation<T> op)
+        {
+            for (int i = 0; op.Status == global::Windows.Foundation.AsyncStatus.Started && i < 500; i++) Thread.Sleep(20);
+            return op.GetResults();
+        }
+
+        static bool On(WinApp.StartupTaskState s) { return s == WinApp.StartupTaskState.Enabled || (int)s == 4; } // 4: enabled by policy
+    }
+
     // ---------- Language ----------
     static class Lang
     {
@@ -370,7 +426,7 @@ namespace PowerMeter
             using (EventWaitHandle show = new EventWaitHandle(false, EventResetMode.AutoReset, id + ".Show"))
             {
                 if (!first) { show.Set(); return; }
-                new Program { shot = shotFile }.Run(dir, args.Contains("--tray"), show);
+                new Program { shot = shotFile }.Run(dir, args.Contains("--tray") || StorePackage.Active && StorePackage.LaunchedAtLogin(), show);
                 GC.KeepAlive(mutex);
             }
         }
@@ -391,6 +447,10 @@ namespace PowerMeter
             new Thread(() => { while (true) { show.WaitOne(); app.Dispatcher.BeginInvoke(new Action(ShowWindow)); } }) { IsBackground = true }.Start();
             new Thread(SampleLoop) { IsBackground = true }.Start();
 
+#if TEST
+            string size = Environment.GetEnvironmentVariable("PM_SIZE");
+            if (!string.IsNullOrEmpty(size)) { win.SizeToContent = SizeToContent.Manual; win.Width = int.Parse(size.Split('x')[0]); win.Height = int.Parse(size.Split('x')[1]); }
+#endif
             if (!hidden) ShowWindow();
             app.Run();
             tray.Dispose();
@@ -410,7 +470,8 @@ namespace PowerMeter
             El<Button>("NextBtn").Click += delegate { month = month.AddMonths(1); RenderMonth(); };
             El<Button>("FolderBtn").Click += delegate { Process.Start("explorer.exe", "\"" + store.Dir + "\""); };
             CheckBox auto = El<CheckBox>("AutoStart");
-            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) auto.IsChecked = k != null && k.GetValue(RunName) != null;
+            if (StorePackage.Active) auto.IsChecked = StorePackage.AutoStart();
+            else using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) auto.IsChecked = k != null && k.GetValue(RunName) != null;
             auto.Click += delegate { SetAutoStart(auto); };
             El<Canvas>("Chart").SizeChanged += delegate { RenderMonth(); };
             Window mine = win;
@@ -701,7 +762,17 @@ namespace PowerMeter
         {
             try
             {
-                using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
+                if (StorePackage.Active)
+                {
+                    bool want = box.IsChecked == true, now = StorePackage.SetAutoStart(want);
+                    box.IsChecked = now;
+                    if (want && !now)
+                    {
+                        Txt("SaveMsg", L("فعّله من إعدادات ويندوز: التطبيقات ثم بدء التشغيل", "Turn it on in Windows Settings: Apps, then Startup"));
+                        return;
+                    }
+                }
+                else using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
                     if (box.IsChecked == true)
                     {

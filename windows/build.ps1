@@ -2,6 +2,7 @@
 param([switch]$Test, [string]$Out = (Join-Path $PSScriptRoot 'PowerMeter.exe'))
 $ErrorActionPreference = 'Stop'
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+$winmd = "$env:WINDIR\System32\WinMetadata"
 $ico = Join-Path $PSScriptRoot 'app.ico'
 if (-not (Test-Path $ico)) {
     Add-Type -AssemblyName System.Drawing
@@ -14,7 +15,9 @@ if (-not (Test-Path $ico)) {
 }
 $a = @('/nologo', '/target:winexe', '/platform:anycpu', '/optimize+', '/codepage:65001', "/out:$Out", "/win32icon:$ico",
     "/resource:$(Join-Path $PSScriptRoot 'Main.xaml'),Main.xaml", "/lib:$fw,$fw\WPF",
-    '/r:System.dll,System.Core.dll,System.Drawing.dll,System.Management.dll,System.Windows.Forms.dll,System.Xaml.dll,WindowsBase.dll,PresentationCore.dll,PresentationFramework.dll')
+    '/r:System.dll,System.Core.dll,System.Drawing.dll,System.Management.dll,System.Windows.Forms.dll,System.Xaml.dll,WindowsBase.dll,PresentationCore.dll,PresentationFramework.dll',
+    '/r:System.Runtime.dll,System.Runtime.WindowsRuntime.dll,System.Runtime.InteropServices.WindowsRuntime.dll',
+    "/r:$winmd\Windows.ApplicationModel.winmd,$winmd\Windows.Foundation.winmd")
 if ($Test) { $a += '/define:TEST' }
 & "$fw\csc.exe" $a (Join-Path $PSScriptRoot 'PowerMeter.cs')
 if ($LASTEXITCODE) { throw 'build failed' }

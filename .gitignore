@@ -2,3 +2,5 @@
 mac/build/
 history*.csv*
 settings.ini*
+store/build/
+*.msix
